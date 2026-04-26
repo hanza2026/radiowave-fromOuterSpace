@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CosmicLeak — Earth's Electromagnetic Silence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#07080f;--surface:#0f1520;--surface2:#161e2e;--border:#1a2640;--accent:#f0a500;--accent2:#c0392b;--accent3:#27ae60;--accent4:#8e44ad;--star:#e8d5a3;--text:#e2e8f0;--text-muted:#64748b;--text-dim:#94a3b8;}
+  *{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+  body{font-family:'Instrument Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden;}
+
+  /* HERO */
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4rem 2rem;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 10%,rgba(240,165,0,.07) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 80% 80%,rgba(192,57,43,.06) 0%,transparent 60%);pointer-events:none;}
+  .star-field{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+  .star-field canvas{width:100%;height:100%;}
+  .chapter-label{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(240,165,0,.3);padding:.4rem 1rem;border-radius:999px;margin-bottom:2.5rem;display:inline-block;background:rgba(240,165,0,.05);}
+  h1.hero-title{font-family:'DM Serif Display',serif;font-size:clamp(2.8rem,7vw,6.5rem);line-height:1;letter-spacing:-.02em;margin-bottom:1.5rem;}
+  h1.hero-title span{background:linear-gradient(135deg,var(--accent) 0%,#e74c3c 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .hero-sub{font-size:1.15rem;color:var(--text-dim);max-width:600px;margin-bottom:3rem;}
+  .scroll-cta{display:flex;align-items:center;gap:.5rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:.8rem;animation:bounce 2s infinite;}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+  /* LAYOUT */
+  .content{max-width:900px;margin:0 auto;padding:0 2rem;}
+  .section{padding:7rem 0;border-top:1px solid var(--border);animation:fadeUp .6s ease both;animation-play-state:paused;}
+  .section.visible{animation-play-state:running;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
+  .section-num{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent);letter-spacing:.2em;margin-bottom:.5rem;}
+  h2.section-title{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3.2rem);line-height:1.15;margin-bottom:2rem;}
+  h3.sub-title{font-family:'DM Serif Display',serif;font-size:1.5rem;margin:3rem 0 1rem;color:var(--text);}
+  p{color:var(--text-dim);margin-bottom:1.4rem;font-size:1.05rem;}strong{color:var(--text);}
+
+  /* CALLOUTS */
+  .callout{border-left:3px solid var(--accent);background:rgba(240,165,0,.04);border-radius:0 12px 12px 0;padding:1.2rem 1.5rem;margin:2rem 0;}
+  .callout.warning{border-color:#e74c3c;background:rgba(231,76,60,.04);}
+  .callout.success{border-color:var(--accent3);background:rgba(39,174,96,.04);}
+  .callout.purple{border-color:var(--accent4);background:rgba(142,68,173,.04);}
+  .callout .callout-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;letter-spacing:.15em;color:var(--accent);text-transform:uppercase;margin-bottom:.5rem;}
+  .callout.warning .callout-label{color:#e74c3c;}.callout.success .callout-label{color:var(--accent3);}.callout.purple .callout-label{color:var(--accent4);}
+
+  /* TIMELINE SLIDER */
+  .timeline-widget{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2.5rem;margin:3rem 0;overflow:hidden;position:relative;}
+  .timeline-title{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2rem;text-align:center;}
+  .era-label{text-align:center;font-family:'DM Serif Display',serif;font-size:1.6rem;margin-bottom:.5rem;color:var(--text);transition:color .4s;}
+  .era-sublabel{text-align:center;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text-muted);margin-bottom:2rem;letter-spacing:.1em;}
+  .slider-wrap{padding:0 1rem;margin-bottom:2rem;}
+  input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--pct,0%),var(--border) var(--pct,0%));outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);box-shadow:0 0 10px rgba(240,165,0,.5);cursor:pointer;}
+  .slider-ticks{display:flex;justify-content:space-between;margin-top:.6rem;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text-muted);}
+  
+  /* EARTH VIZ */
+  .earth-viz{display:flex;justify-content:center;margin:1rem 0 2rem;}
+  .earth-viz canvas{border-radius:12px;}
+
+  /* METRICS ROW */
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:2rem 0;}
+  .metric{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;text-align:center;}
+  .metric-val{font-family:'DM Serif Display',serif;font-size:2rem;margin-bottom:.3rem;transition:color .4s;}
+  .metric-key{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;}
+
+  /* DIAGRAM */
+  .diagram{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2.5rem;margin:2.5rem 0;overflow-x:auto;}
+  .diagram-title{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2rem;text-align:center;}
+
+  /* STEPS */
+  .steps{margin:2.5rem 0;}
+  .step{display:flex;gap:1.5rem;margin-bottom:2rem;position:relative;}
+  .step::before{content:'';position:absolute;left:19px;top:44px;bottom:-2rem;width:1px;background:var(--border);}
+  .step:last-child::before{display:none;}
+  .step-num{flex-shrink:0;width:40px;height:40px;border-radius:50%;border:1px solid var(--accent);background:rgba(240,165,0,.06);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;color:var(--accent);}
+  .step-body h4{font-size:1rem;font-weight:600;color:var(--text);margin-bottom:.4rem;padding-top:.55rem;}
+  .step-body p{font-size:.95rem;margin-bottom:0;}
+
+  /* COMPARE */
+  .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin:2.5rem 0;}
+  .compare-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;}
+  .compare-card h4{font-size:.95rem;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;}
+  .dot-acc{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;}
+  .dot-warn{width:8px;height:8px;border-radius:50%;background:#e74c3c;display:inline-block;}
+  .compare-card ul{list-style:none;padding:0;}
+  .compare-card ul li{font-size:.9rem;color:var(--text-dim);padding:.4rem 0;border-bottom:1px solid rgba(30,45,74,.4);display:flex;align-items:flex-start;gap:.5rem;}
+  .compare-card ul li::before{content:'→';color:var(--accent);flex-shrink:0;}
+
+  /* LEAKAGE BAR */
+  .leakage-bar-wrap{margin:2rem 0;}
+  .lb-label{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-muted);margin-bottom:.5rem;}
+  .lb-track{height:18px;background:var(--surface2);border-radius:99px;overflow:hidden;border:1px solid var(--border);}
+  .lb-fill{height:100%;border-radius:99px;transition:width 1s ease,background .5s ease;}
+
+  /* QUIZ */
+  .quiz{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin:3rem 0;}
+  .quiz-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.15em;color:var(--accent4);text-transform:uppercase;margin-bottom:1rem;}
+  .quiz h4{font-size:1.05rem;color:var(--text);margin-bottom:1.5rem;line-height:1.5;}
+  .quiz-options{display:flex;flex-direction:column;gap:.75rem;}
+  .quiz-opt{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.85rem 1.2rem;font-size:.95rem;color:var(--text-dim);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.75rem;}
+  .quiz-opt:hover{border-color:var(--accent);color:var(--text);background:rgba(240,165,0,.04);}
+  .quiz-opt.correct{border-color:var(--accent3);background:rgba(39,174,96,.08);color:#6ee7b7;}
+  .quiz-opt.wrong{border-color:#ef4444;background:rgba(239,68,68,.07);color:#fca5a5;}
+  .quiz-opt .opt-letter{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:700;width:22px;height:22px;border-radius:4px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .quiz-result{margin-top:1rem;padding:.75rem 1rem;border-radius:8px;font-size:.9rem;display:none;}
+  .quiz-result.show{display:block;}
+  .quiz-result.correct{background:rgba(39,174,96,.1);color:#6ee7b7;border:1px solid rgba(39,174,96,.3);}
+  .quiz-result.wrong{background:rgba(239,68,68,.08);color:#fca5a5;border:1px solid rgba(239,68,68,.3);}
+
+  /* PROGRESS NAV */
+  .progress-nav{position:fixed;right:2rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:100;}
+  .pn-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .3s;cursor:pointer;border:none;outline:none;}
+  .pn-dot.active{background:var(--accent);transform:scale(1.4);}.pn-dot:hover{background:var(--text-muted);}
+
+  /* DATA TABLE */
+  .rt-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.83rem;}
+  .rt-table th{text-align:left;padding:.75rem 1rem;color:var(--text-muted);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  .rt-table td{padding:.8rem 1rem;border-bottom:1px solid rgba(30,45,74,.5);color:var(--text-dim);}
+  .rt-table tr.highlight td{background:rgba(240,165,0,.05);color:var(--text);}
+
+  footer{border-top:1px solid var(--border);padding:3rem 2rem;text-align:center;color:var(--text-muted);font-size:.85rem;font-family:'JetBrains Mono',monospace;}
+  footer span{color:var(--accent);}
+  @media(max-width:640px){.compare-grid{grid-template-columns:1fr;}.progress-nav{display:none;}.metrics{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<div class="progress-nav" id="progressNav"></div>
+
+<!-- HERO -->
+<section class="hero" id="section-0">
+  <div class="star-field"><canvas id="starCanvas"></canvas></div>
+  <div style="position:relative;z-index:1;">
+    <div class="chapter-label">Cosmic Perspective · Electromagnetic History</div>
+    <h1 class="hero-title">Earth's <span>Radio Silence</span></h1>
+    <p class="hero-sub">From broadcasting into the void to whispering between devices — how humanity stopped leaking electromagnetic waves into space, and what aliens never heard.</p>
+    <div class="scroll-cta">▼ &nbsp;Scroll to explore</div>
+  </div>
+</section>
+
+<div class="content">
+
+<!-- SECTION 1: CONCEPT -->
+<section class="section" id="section-1">
+  <div class="section-num">01 / THE BIG PICTURE</div>
+  <h2 class="section-title">From Cosmic Beacon to Silent Planet</h2>
+  <p>For most of the 20th century, Earth was an <strong>electromagnetically loud</strong> planet. Every radio station, every TV broadcast, every military radar sent waves radiating outward in all directions — including into space. From the perspective of a distant civilization pointing a radio telescope at our solar system, Earth would have glowed with artificial signals.</p>
+  <p>That era is ending. The shift from <strong>broadcast to beam</strong> — from omnidirectional antennas to fiber optics, directional satellite links, and tightly aimed point-to-point signals — means less and less electromagnetic energy escapes into deep space. Earth is becoming quieter, cosmically speaking.</p>
+
+  <div class="callout">
+    <div class="callout-label">🔭 The Alien Perspective</div>
+    <p style="margin:0;font-size:.95rem;">Imagine an alien civilization 50 light-years away with a radio telescope. They would see Earth's broadcast peak in the mid-20th century, followed by a slow dimming as signals became narrower and more targeted. The cosmic billboard is being taken down.</p>
+  </div>
+</section>
+
+<!-- SECTION 2: INTERACTIVE TIMELINE -->
+<section class="section" id="section-2">
+  <div class="section-num">02 / INTERACTIVE TIMELINE</div>
+  <h2 class="section-title">Drag Through the Decades</h2>
+  <p>Move the slider to travel through time and see how Earth's electromagnetic signature has changed — from the first radio broadcasts to today's fiber-dominated, beam-focused communications.</p>
+
+  <div class="timeline-widget">
+    <div class="timeline-title">⟵ Earth's EM Leakage into Space · Time Slider ⟶</div>
+    <div class="era-label" id="eraLabel">1920s — Dawn of Radio</div>
+    <div class="era-sublabel" id="eraSubLabel">EARLY BROADCAST ERA</div>
+
+    <div class="slider-wrap">
+      <input type="range" id="timeSlider" min="0" max="100" value="0" oninput="updateTimeline(this.value)">
+      <div class="slider-ticks">
+        <span>1920</span><span>1940</span><span>1960</span><span>1980</span><span>2000</span><span>2025</span>
+      </div>
+    </div>
+
+    <div class="earth-viz">
+      <canvas id="earthCanvas" width="500" height="300"></canvas>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-val" id="metricLeakage" style="color:var(--accent2)">2%</div>
+        <div class="metric-key">Cosmic Leakage</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" id="metricBeam">5%</div>
+        <div class="metric-key">Targeted Signals</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val" id="metricFiber">0%</div>
+        <div class="metric-key">Fiber / Contained</div>
+      </div>
+    </div>
+
+    <div class="leakage-bar-wrap">
+      <div class="lb-label"><span>🌍 Stays on Earth (fiber, targeted)</span><span>🌌 Leaks to Space (omnidirectional)</span></div>
+      <div class="lb-track">
+        <div class="lb-fill" id="leakFill" style="width:2%;background:linear-gradient(90deg,#e74c3c,#f0a500);"></div>
+      </div>
+    </div>
+
+    <p id="eraDesc" style="text-align:center;font-size:.9rem;color:var(--text-muted);margin:0;font-style:italic;"></p>
+  </div>
+</section>
+
+<!-- SECTION 3: THE ERAS -->
+<section class="section" id="section-3">
+  <div class="section-num">03 / THE FOUR ERAS</div>
+  <h2 class="section-title">How the Signal Evolved</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>1920s–1950s — The First Radio Glow</h4>
+        <p>AM radio stations blanketed continents with omnidirectional transmissions. These signals — relatively low power, long wavelength — began escaping Earth's atmosphere. The technology barely existed; leakage was minimal but the pattern was set. Earth was learning to shout.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>1950s–1980s — Peak Electromagnetic Noise</h4>
+        <p>Television added hundreds of megawatts of broadcast power across VHF and UHF bands. Military radars swept the skies with gigawatt pulses. FM radio joined AM. This was Earth's <strong>loudest era</strong> electromagnetically — any civilization pointing a receiver at our solar system during these decades would have had the clearest signal to decode. I Love Lucy is theoretically drifting through space at the speed of light.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>1990s–2010s — The Great Transition</h4>
+        <p>Cable TV pulled signals off the air and into underground wires. Satellite communications used narrow, focused beams aimed at specific satellites — not scattering in all directions. Mobile phone towers emitted far less power than broadcast antennas and used directional sectorized antennas. Fiber optic cables replaced microwave relays. Earth's radio signature began to fade.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4>2010s–Now — The Digital Whisper</h4>
+        <p>Streaming replaced over-the-air TV. WiFi and 5G use low-power cells with tightly controlled beams (massive MIMO). Most internet traffic flows through fiber — completely invisible from space. Even satellite internet (Starlink, etc.) uses phased-array antennas that aim narrow beams at specific ground terminals, not broadcasting randomly. Earth's cosmic EM signature is at a modern all-time low.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: COMPARISON -->
+<section class="section" id="section-4">
+  <div class="section-num">04 / THEN vs NOW</div>
+  <h2 class="section-title">Broadcasting vs Beaming</h2>
+  <p>The fundamental shift is from <strong>omnidirectional radiation</strong> — signals spreading in every direction like a light bulb — to <strong>directed transmission</strong> — signals aimed like a laser. From the cosmos, the difference is profound.</p>
+
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h4><span class="dot-warn"></span> Then: Omnidirectional Era (1950s–1990s)</h4>
+      <ul>
+        <li>AM/FM radio towers radiated equally in all directions</li>
+        <li>TV antennas blanketed entire geographic regions</li>
+        <li>Military radar swept 360° with massive power</li>
+        <li>Microwave relay towers scattered signal widely</li>
+        <li>High power (kilowatts to megawatts per station)</li>
+        <li>Signals propagated freely into space at light speed</li>
+      </ul>
+    </div>
+    <div class="compare-card">
+      <h4><span class="dot-acc"></span> Now: Directed/Contained Era (2010s–)</h4>
+      <ul>
+        <li>Fiber optic cables carry most internet & TV traffic</li>
+        <li>5G uses beamforming — signal tracks the user, not space</li>
+        <li>Satellite uplinks are narrow beams aimed at specific birds</li>
+        <li>WiFi operates at milliwatts, contained within buildings</li>
+        <li>Cable TV replaced over-the-air broadcast</li>
+        <li>Digital compression fits more data in less spectral space</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <div class="diagram-title">Leakage Profile by Technology Type</div>
+    <table class="rt-table">
+      <thead><tr><th>Technology</th><th>Era</th><th>Direction</th><th>Space Leakage</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr class="highlight"><td>AM Radio</td><td>1920s–now</td><td>Omnidirectional</td><td>🔴 High</td><td>Declining</td></tr>
+        <tr class="highlight"><td>TV Broadcast</td><td>1950s–2010s</td><td>Omnidirectional</td><td>🔴 Very High</td><td>Mostly dead</td></tr>
+        <tr><td>Military Radar</td><td>1940s–now</td><td>Scanning</td><td>🟡 Medium</td><td>Continues</td></tr>
+        <tr><td>Mobile Towers (2G/3G)</td><td>1990s–2010s</td><td>Sectorized</td><td>🟡 Medium</td><td>Phasing out</td></tr>
+        <tr><td>4G/5G (beamforming)</td><td>2010s–now</td><td>Targeted beam</td><td>🟢 Low</td><td>Growing</td></tr>
+        <tr><td>Fiber Optic</td><td>1990s–now</td><td>Contained</td><td>🟢 Zero</td><td>Dominant</td></tr>
+        <tr><td>Starlink / LEO Sat</td><td>2020s–now</td><td>Phased array beam</td><td>🟢 Very Low</td><td>Growing</td></tr>
+        <tr><td>WiFi / Bluetooth</td><td>2000s–now</td><td>Omnidirectional</td><td>🟢 Negligible</td><td>Widespread</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION 5: ALIEN PERSPECTIVE -->
+<section class="section" id="section-5">
+  <div class="section-num">05 / THE ALIEN TELESCOPE</div>
+  <h2 class="section-title">What They Would See</h2>
+  <p>Imagine a radio telescope at Alpha Centauri, 4.2 light-years away, pointed at our sun. What signal would it detect from Earth over time?</p>
+
+  <div class="diagram">
+    <div class="diagram-title">Earth's EM Detectability — Alien Radio Telescope View</div>
+    <canvas id="graphCanvas" width="820" height="260" style="max-width:100%;display:block;margin:0 auto;border-radius:8px;"></canvas>
+  </div>
+
+  <div class="callout warning">
+    <div class="callout-label">⚠️ The Cosmic Irony</div>
+    <p style="margin:0;font-size:.95rem;">The moment in history when we most wanted to communicate with the cosmos — the SETI era of the 1970s–80s — was also roughly when our accidental transmissions were loudest. Now, as our technology could theoretically send intentional interstellar messages more efficiently than ever, our <em>unintentional</em> leakage is shrinking. We are becoming a <strong>dark planet</strong>.</p>
+  </div>
+
+  <div class="callout success">
+    <div class="callout-label">📡 What Still Leaks</div>
+    <p style="margin:0;font-size:.95rem;">Not everything is silent. Military radars (especially HAARP and early warning systems), some AM radio stations, and aviation/maritime radar still produce omnidirectional or near-omnidirectional signals. But the total radiated power escaping Earth is a tiny fraction of the 20th-century peak.</p>
+  </div>
+
+  <div class="callout purple">
+    <div class="callout-label">🌌 The Light Travel Delay</div>
+    <p style="margin:0;font-size:.95rem;">A civilization 100 light-years away is currently receiving Earth's signals from the 1920s — the very beginning of radio. They won't see our peak broadcast era until the 2050s–2080s, and they'll never know we went quiet unless they keep watching for another century.</p>
+  </div>
+</section>
+
+<!-- SECTION 6: SUMMARY -->
+<section class="section" id="section-6">
+  <div class="section-num">06 / SUMMARY</div>
+  <h2 class="section-title">Key Takeaways</h2>
+
+  <div class="callout success">
+    <div class="callout-label">📌 Remember These</div>
+    <p style="margin:0;font-size:.95rem;line-height:2.2;">
+      The 20th century was Earth's <strong>loudest electromagnetic era</strong> — omnidirectional broadcasts leaked into space.<br>
+      The shift from <strong>broadcast → fiber + beam</strong> is the key transition that silences Earth cosmically.<br>
+      Fiber optic cables carry signals in glass — <strong>zero leakage into space</strong>.<br>
+      5G beamforming tracks users with narrow beams — unlike old towers that scattered signal everywhere.<br>
+      From a distant alien's view, Earth <strong>peaked in radio brightness</strong> around 1960–1990.<br>
+      Earth's EM silence is a consequence of <strong>efficiency, not intent</strong> — we didn't go quiet on purpose.
+    </p>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-label">🧠 Check Your Understanding</div>
+    <h4>Why does 5G beamforming reduce Earth's electromagnetic leakage into space compared to old broadcast TV?</h4>
+    <div class="quiz-options">
+      <div class="quiz-opt" onclick="checkAnswer(this,false)"><span class="opt-letter">A</span> 5G signals are encrypted, so they can't propagate through vacuum</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,true)"><span class="opt-letter">B</span> 5G dynamically steers narrow beams toward specific devices, concentrating energy near Earth rather than radiating in all directions including toward space</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,false)"><span class="opt-letter">C</span> 5G uses higher frequencies that are absorbed by the ionosphere before reaching space</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,false)"><span class="opt-letter">D</span> 5G transmits at lower total power, so it simply doesn't reach as far</div>
+    </div>
+    <div class="quiz-result" id="quiz-result"></div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p>CosmicLeak · Earth's EM History &nbsp;|&nbsp; Built for <span>curious minds</span> and aspiring alien astronomers</p>
+</footer>
+
+<script>
+/* ── STAR FIELD ── */
+const sc = document.getElementById('starCanvas');
+const sctx = sc.getContext('2d');
+let stars = [];
+function initStars() {
+  sc.width = sc.parentElement.offsetWidth; sc.height = sc.parentElement.offsetHeight;
+  stars = Array.from({length:180},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.5+.3,a:Math.random(),da:(Math.random()-.5)*.005}));
+}
+function drawStars() {
+  sctx.clearRect(0,0,sc.width,sc.height);
+  stars.forEach(s=>{s.a=Math.max(.1,Math.min(1,s.a+s.da));if(s.a<=.1||s.a>=1)s.da*=-1;sctx.beginPath();sctx.arc(s.x,s.y,s.r,0,Math.PI*2);sctx.fillStyle=`rgba(232,213,163,${s.a})`;sctx.fill();});
+  requestAnimationFrame(drawStars);
+}
+initStars(); drawStars();
+window.addEventListener('resize',initStars);
+
+/* ── EARTH CANVAS ── */
+const ec = document.getElementById('earthCanvas');
+const ectx = ec.getContext('2d');
+ec.width = Math.min(500, ec.parentElement.offsetWidth - 40);
+ec.height = 300;
+
+const eras = [
+  {year:'1920s',sub:'DAWN OF RADIO',leakage:2,beam:5,fiber:0,desc:'First radio stations begin transmitting — a whisper into the cosmos.',color:'#27ae60'},
+  {year:'1930s',sub:'RADIO EXPANSION',leakage:8,beam:8,fiber:0,desc:'Radio networks grow across continents; signals increasingly escape to space.',color:'#2ecc71'},
+  {year:'1940s',sub:'WARTIME RADAR',leakage:22,beam:10,fiber:0,desc:'WWII radar systems are immensely powerful, scanning the skies — and the cosmos — with gigawatt pulses.',color:'#f39c12'},
+  {year:'1950s',sub:'TELEVISION AGE BEGINS',leakage:45,beam:12,fiber:0,desc:"I Love Lucy launches. TV towers across the world begin broadcasting toward space. Earth's loudest era begins.",color:'#e67e22'},
+  {year:'1960s',sub:'PEAK BROADCAST POWER',leakage:72,beam:15,fiber:0,desc:'Hundreds of TV stations, FM radio, Cold War radars. Earth glows brilliantly in radio frequencies across the galaxy.',color:'#e74c3c'},
+  {year:'1970s',sub:'MAXIMUM EM LEAKAGE',leakage:85,beam:18,fiber:2,desc:'Earth is at its electromagnetically loudest. SETI begins listening for others — while inadvertently broadcasting loudest.',color:'#c0392b'},
+  {year:'1980s',sub:'CABLE TV ARRIVES',leakage:80,beam:22,fiber:8,desc:'Cable TV begins pulling signals underground. Early fiber links deployed. Peak leakage begins very slowly declining.',color:'#c0392b'},
+  {year:'1990s',sub:'DIGITAL TRANSITION',leakage:65,beam:35,fiber:20,desc:'Cellular phones grow. Fiber expands rapidly. Digital compression fits more data in narrower spectrum.',color:'#d35400'},
+  {year:'2000s',sub:'INTERNET & MOBILE ERA',leakage:45,beam:55,fiber:42,desc:'Broadband internet via cable & fiber explodes. 3G mobile replaces analog. Over-the-air TV starts declining.',color:'#e67e22'},
+  {year:'2010s',sub:'STREAMING REVOLUTION',leakage:22,beam:72,fiber:68,desc:'Netflix kills broadcast TV. 4G LTE is sectorized. Fiber dominates backbone. EM leakage falls sharply.',color:'#27ae60'},
+  {year:'2020s',sub:'BEAMFORMING & FIBER',leakage:8,beam:90,fiber:85,desc:'5G massive MIMO tracks users with narrow beams. Starlink uses phased arrays. Earth is cosmically nearly silent.',color:'#27ae60'},
+];
+
+function lerp(a,b,t){return a+(b-a)*t;}
+
+function getEraData(pct) {
+  const idx = pct / 10;
+  const lo = Math.min(10, Math.floor(idx));
+  const hi = Math.min(10, lo+1);
+  const t = idx - lo;
+  const a = eras[lo], b = eras[hi] || eras[lo];
+  return {
+    leakage: lerp(a.leakage, b.leakage, t),
+    beam: lerp(a.beam, b.beam, t),
+    fiber: lerp(a.fiber, b.fiber, t),
+    era: a, t
+  };
+}
+
+function drawEarth(pct) {
+  const d = getEraData(pct);
+  const leakage = d.leakage;
+  const w = ec.width, h = ec.height;
+  ectx.clearRect(0,0,w,h);
+
+  // Background stars
+  ectx.fillStyle = '#07080f';
+  ectx.fillRect(0,0,w,h);
+  for(let i=0;i<60;i++){
+    const sx=Math.sin(i*137.5)*w*.48+w/2, sy=Math.cos(i*137.5)*h*.48+h/2;
+    ectx.beginPath();ectx.arc(sx,sy,Math.random()*.8+.2,0,Math.PI*2);
+    ectx.fillStyle=`rgba(232,213,163,${Math.random()*.5+.2})`;ectx.fill();
+  }
+
+  const cx = w/2, cy = h/2, earthR = Math.min(w,h) * .18;
+
+  // Draw radio waves emanating outward
+  const numWaves = Math.floor(leakage / 12) + 1;
+  const waveTime = Date.now() / 1000;
+  for(let w2=0;w2<numWaves;w2++){
+    for(let ring=0;ring<3;ring++){
+      const phase = (waveTime*0.4 + ring/3 + w2*0.7) % 1;
+      const r = earthR + phase * (Math.min(ec.width,ec.height)*0.46);
+      const alpha = (1-phase) * (leakage/100) * 0.5;
+      const angle = (w2/numWaves)*Math.PI*2;
+      const spread = (leakage/100) * Math.PI * 2;
+
+      ectx.beginPath();
+      ectx.arc(cx, cy, r, angle - spread/2, angle + spread/2);
+      const gradient = ectx.createRadialGradient(cx,cy,earthR,cx,cy,r+10);
+      gradient.addColorStop(0, `rgba(192,57,43,${alpha})`);
+      gradient.addColorStop(1, `rgba(240,165,0,${alpha*0.3})`);
+      ectx.strokeStyle = gradient;
+      ectx.lineWidth = 1.5;
+      ectx.stroke();
+    }
+  }
+
+  // Draw targeted beams (if high beam era)
+  if(d.beam > 30) {
+    const beamCount = Math.floor(d.beam/20);
+    for(let b=0;b<beamCount;b++){
+      const ang = (b/beamCount)*Math.PI*2 + waveTime*0.1;
+      const bLen = earthR * 2.5;
+      ectx.save();
+      ectx.translate(cx,cy);
+      ectx.rotate(ang);
+      ectx.beginPath();
+      ectx.moveTo(earthR, 0); ectx.lineTo(earthR+bLen, 0);
+      const beamAlpha = (d.beam/100)*0.6;
+      ectx.strokeStyle = `rgba(39,174,96,${beamAlpha})`;
+      ectx.lineWidth = 2;
+      ectx.stroke();
+      // arrowhead
+      ectx.beginPath();
+      ectx.moveTo(earthR+bLen, 0);
+      ectx.lineTo(earthR+bLen-10, -5);
+      ectx.lineTo(earthR+bLen-10, 5);
+      ectx.closePath();
+      ectx.fillStyle = `rgba(39,174,96,${beamAlpha})`;
+      ectx.fill();
+      ectx.restore();
+    }
+  }
+
+  // Earth gradient
+  const earthGrad = ectx.createRadialGradient(cx-earthR*.3, cy-earthR*.3, earthR*.1, cx, cy, earthR);
+  earthGrad.addColorStop(0, '#1a6b9a');
+  earthGrad.addColorStop(0.4, '#1565a0');
+  earthGrad.addColorStop(0.7, '#0d4f6e');
+  earthGrad.addColorStop(1, '#0a2d40');
+  ectx.beginPath(); ectx.arc(cx,cy,earthR,0,Math.PI*2);
+  ectx.fillStyle = earthGrad; ectx.fill();
+
+  // Continent blobs
+  ectx.fillStyle = 'rgba(39,120,60,0.75)';
+  [[cx-earthR*.25, cy-earthR*.1, earthR*.28, earthR*.35],
+   [cx+earthR*.1, cy-earthR*.15, earthR*.18, earthR*.3],
+   [cx-earthR*.05, cy+earthR*.2, earthR*.25, earthR*.2]].forEach(([bx,by,bw,bh])=>{
+    ectx.beginPath(); ectx.ellipse(bx,by,bw,bh,0.3,0,Math.PI*2);
+    ectx.fill();
+  });
+
+  // Atmosphere glow
+  const atmGrad = ectx.createRadialGradient(cx,cy,earthR*.9,cx,cy,earthR*1.3);
+  atmGrad.addColorStop(0, 'rgba(100,180,255,0.15)');
+  atmGrad.addColorStop(1, 'transparent');
+  ectx.beginPath(); ectx.arc(cx,cy,earthR*1.3,0,Math.PI*2);
+  ectx.fillStyle = atmGrad; ectx.fill();
+
+  // EM glow tint on Earth
+  if(leakage > 30) {
+    const glowGrad = ectx.createRadialGradient(cx,cy,earthR*.5,cx,cy,earthR*1.1);
+    glowGrad.addColorStop(0, `rgba(192,57,43,${leakage/500})`);
+    glowGrad.addColorStop(1, 'transparent');
+    ectx.beginPath(); ectx.arc(cx,cy,earthR*1.1,0,Math.PI*2);
+    ectx.fillStyle = glowGrad; ectx.fill();
+  }
+
+  // Labels
+  ectx.fillStyle = 'rgba(100,116,139,0.9)';
+  ectx.font = `11px 'JetBrains Mono', monospace`;
+  if(leakage > 15) {
+    ectx.fillStyle = 'rgba(192,57,43,0.8)';
+    ectx.fillText('↗ leaking to space', cx + earthR*1.1, cy - earthR*0.5);
+  }
+  if(d.beam > 40) {
+    ectx.fillStyle = 'rgba(39,174,96,0.8)';
+    ectx.fillText('→ targeted beams', cx + earthR*1.1, cy + earthR*0.3);
+  }
+}
+
+let animFrame;
+function animateEarth(pct) {
+  cancelAnimationFrame(animFrame);
+  function loop() { drawEarth(pct); animFrame = requestAnimationFrame(loop); }
+  loop();
+}
+
+function updateTimeline(val) {
+  const pct = parseInt(val);
+  const slider = document.getElementById('timeSlider');
+  slider.style.setProperty('--pct', pct+'%');
+
+  const eraIdx = Math.min(10, Math.floor(pct/10));
+  const era = eras[eraIdx];
+  const d = getEraData(pct);
+
+  document.getElementById('eraLabel').textContent = era.year + ' — ' + ['Dawn of Radio','Radio Expansion','Wartime Radar','Television Age Begins','Peak Broadcast Power','Maximum EM Leakage','Cable TV Arrives','Digital Transition','Internet & Mobile Era','Streaming Revolution','Beamforming & Fiber'][eraIdx];
+  document.getElementById('eraSubLabel').textContent = era.sub;
+  document.getElementById('eraDesc').textContent = era.desc;
+
+  const lk = Math.round(d.leakage), bm = Math.round(d.beam), fb = Math.round(d.fiber);
+  document.getElementById('metricLeakage').textContent = lk+'%';
+  document.getElementById('metricBeam').textContent = bm+'%';
+  document.getElementById('metricFiber').textContent = fb+'%';
+
+  const lkEl = document.getElementById('metricLeakage');
+  lkEl.style.color = lk > 60 ? '#e74c3c' : lk > 30 ? '#f39c12' : '#27ae60';
+
+  const fill = document.getElementById('leakFill');
+  fill.style.width = lk+'%';
+  fill.style.background = lk > 60 ? 'linear-gradient(90deg,#c0392b,#e74c3c)' : lk > 30 ? 'linear-gradient(90deg,#e67e22,#f39c12)' : 'linear-gradient(90deg,#27ae60,#2ecc71)';
+
+  animateEarth(pct);
+}
+
+// Draw static graph
+function drawGraph() {
+  const gc = document.getElementById('graphCanvas');
+  const gctx = gc.getContext('2d');
+  gc.width = gc.parentElement ? Math.min(820, gc.parentElement.offsetWidth-40) : 820;
+  const w = gc.width, h = gc.height;
+  gctx.clearRect(0,0,w,h);
+  gctx.fillStyle = '#0f1520'; gctx.fillRect(0,0,w,h);
+
+  const pad = {l:50,r:20,t:20,b:40};
+  const iw = w-pad.l-pad.r, ih = h-pad.t-pad.b;
+
+  // Grid
+  gctx.strokeStyle = '#1a2640'; gctx.lineWidth = 1;
+  [0,25,50,75,100].forEach(v=>{
+    const y = pad.t + ih*(1-v/100);
+    gctx.beginPath(); gctx.moveTo(pad.l,y); gctx.lineTo(w-pad.r,y); gctx.stroke();
+    gctx.fillStyle='#64748b'; gctx.font='10px JetBrains Mono';
+    gctx.fillText(v+'%', 4, y+4);
+  });
+
+  // X axis labels
+  eras.forEach((era,i)=>{
+    const x = pad.l + (i/10)*iw;
+    gctx.fillStyle='#64748b'; gctx.font='9px JetBrains Mono';
+    gctx.fillText(era.year.split('s')[0], x-8, h-6);
+  });
+
+  // Draw leakage curve
+  function drawLine(data, color, label, dashLine=false) {
+    gctx.beginPath();
+    if(dashLine) gctx.setLineDash([6,4]); else gctx.setLineDash([]);
+    eras.forEach((era,i)=>{
+      const x = pad.l + (i/10)*iw;
+      const y = pad.t + ih*(1-data[i]/100);
+      i===0 ? gctx.moveTo(x,y) : gctx.lineTo(x,y);
+    });
+    gctx.strokeStyle=color; gctx.lineWidth=2.5; gctx.stroke();
+    gctx.setLineDash([]);
+    // dot at last point
+    const lx = pad.l+iw, ly = pad.t+ih*(1-data[10]/100);
+    gctx.beginPath();gctx.arc(lx,ly,4,0,Math.PI*2);gctx.fillStyle=color;gctx.fill();
+  }
+
+  const leakageData = eras.map(e=>e.leakage);
+  const beamData = eras.map(e=>e.beam);
+  const fiberData = eras.map(e=>e.fiber);
+
+  // Fill area under leakage
+  gctx.beginPath();
+  eras.forEach((era,i)=>{
+    const x=pad.l+(i/10)*iw, y=pad.t+ih*(1-era.leakage/100);
+    i===0?gctx.moveTo(x,y):gctx.lineTo(x,y);
+  });
+  gctx.lineTo(pad.l+iw, pad.t+ih); gctx.lineTo(pad.l, pad.t+ih); gctx.closePath();
+  gctx.fillStyle='rgba(192,57,43,0.12)'; gctx.fill();
+
+  drawLine(leakageData,'#e74c3c','Cosmic Leakage');
+  drawLine(beamData,'#27ae60','Targeted Beams',true);
+  drawLine(fiberData,'#3498db','Fiber/Contained',true);
+
+  // Legend
+  const leg = [{c:'#e74c3c',l:'Omnidirectional Leakage to Space'},{c:'#27ae60',l:'Targeted Beams (stays near Earth)'},{c:'#3498db',l:'Fiber / Fully Contained'}];
+  leg.forEach((l,i)=>{
+    const lx=pad.l+10, ly=pad.t+14+i*18;
+    gctx.fillStyle=l.c; gctx.fillRect(lx,ly-7,18,3);
+    gctx.fillStyle='#94a3b8'; gctx.font='10px Instrument Sans';
+    gctx.fillText(l.l, lx+24, ly);
+  });
+}
+
+// Init
+updateTimeline(0);
+drawGraph();
+
+// Quiz
+function checkAnswer(el,correct){
+  const opts=el.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach(o=>{o.onclick=null;});
+  el.classList.add(correct?'correct':'wrong');
+  if(!correct) opts[1].classList.add('correct');
+  const r=document.getElementById('quiz-result');
+  r.className='quiz-result show '+(correct?'correct':'wrong');
+  r.textContent=correct
+    ?"✅ Correct! Beamforming dynamically steers signal energy at the specific device, not outward in all directions. From space, most of that energy never escapes Earth's vicinity."
+    :"❌ Not quite. While 5G does use higher frequencies, many still propagate through the ionosphere. The key is beamforming — narrow directional signals aimed at ground-level receivers, not broadcasting equally toward the sky.";
+}
+
+// Scroll sections
+const sections = document.querySelectorAll('.section');
+const observer = new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.1});
+sections.forEach(s=>observer.observe(s));
+const allSections=document.querySelectorAll('[id^="section-"]');
+const nav=document.getElementById('progressNav');
+allSections.forEach((sec,i)=>{const dot=document.createElement('button');dot.className='pn-dot';dot.title=sec.querySelector('h2')?.textContent||`Section ${i}`;dot.onclick=()=>sec.scrollIntoView({behavior:'smooth'});nav.appendChild(dot);});
+const dots=nav.querySelectorAll('.pn-dot');
+const navObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){const idx=[...allSections].indexOf(e.target);dots.forEach((d,i)=>d.classList.toggle('active',i===idx));}});},{threshold:.5});
+allSections.forEach(s=>navObs.observe(s));
+</script>
+</body>
+</html>
